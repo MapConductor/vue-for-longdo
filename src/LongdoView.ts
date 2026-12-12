@@ -155,6 +155,9 @@ function defineLongdoMapView(name: string) {
             if (destroyed) return;
             const typed = ctrl as LongdoViewController;
             mapViewStateInternal(state).setController(ctrl);
+            // A design change redraws what the camera overlays read from the design
+            // (its attribution), as a camera change does.
+            mapViewStateInternal(state).setMapDesignTypeChangeListener(() => { cameraTick.value++; });
             mapViewStateInternal(state).setCameraPositionChangeListener(() => {
               cameraTick.value++;
             });
@@ -243,6 +246,7 @@ function defineLongdoMapView(name: string) {
 
       onBeforeUnmount(() => {
         destroyed = true;
+        mapViewStateInternal(state).setMapDesignTypeChangeListener(null);
         mapViewStateInternal(state).setCameraPositionChangeListener(null);
         mapViewStateInternal(state).setController(null);
         typedController.value = null;
